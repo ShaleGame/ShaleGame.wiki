@@ -58,6 +58,54 @@ Each of the methods that return `State` can return `null` to tell the state mach
 
 A common pattern is that if a node wants to exit but does not want to deal with the logic on deciding which state to transition, you may create a "proxy" state that handles this logic on enter. The `Enter` method of this new state can be overridden to transition to another state. For example, if a `CharacterAirState` wants to exit after the character is detected to have landed, the character can transition to an idle state, which will check if the player is moving to transition to the move state. This eliminates the need for the air state to check if the player is holding a movement key or not.
 
+
+***
+
+Instead of:
+
+```cs
+// in CharacterAirState.cs
+public override State PhysicsProcess(double delta)
+{
+    // ...
+    if (Character.IsOnGround())
+    {
+        if (Character.Controller.IsMoving)
+        {
+            return MoveState;
+        }
+        return IdleState;
+    }
+    return null;
+}
+```
+
+Do:
+
+
+```cs
+// in CharacterAirState.cs
+public override State PhysicsProcess(double delta)
+{
+    // ...
+    if (Character.IsOnGround())
+    {
+        return IdleState;
+    }
+    return null;
+}
+
+// in CharacterIdleState.cs
+public override State Enter(State previousState)
+{
+    if (Character.Controller.IsMoving)
+    {
+        return MoveState;
+    }
+    return null;
+}
+```
+
 # SequencedState
 
 A `SequencedState` is a class that allows you to define individual behaviors and run them in order. This does not mean that each state will enter after the other. This only means that a process, physics, or input call to the `SequencedState` will be delegated to each of its children in order.
