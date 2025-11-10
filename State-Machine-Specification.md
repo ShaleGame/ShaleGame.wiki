@@ -106,6 +106,9 @@ public override State PhysicsProcess(double delta)
     // ...
     if (Character.IsOnGround())
     {
+        // Now I don't care whether or not the character is moving now,
+        // since that logic is handled by the idle state.
+        // I only handle this class's exit condition.
         return IdleState;
     }
     return null;
