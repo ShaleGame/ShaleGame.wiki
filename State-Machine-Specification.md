@@ -52,6 +52,22 @@ State transitions are implemented by each State's `State Enter(State previousSta
 
 **NOTE:** the process, physics, and input methods you override are not the virtual methods exposed by `Godot.Node`, but the virtual methods exposed by `CrossDimensions.States.State`. In other words, your logic must go in `State Process(double)`, `State PhysicsProcess(double)`, `State Input(InputEvent)`, NOT `void _Process(double)`, `void _PhysicsProcess(double)`, `void _Input(InputEvent)`. This is because the state machine delegates its process, physics, and input calls to its current state's non-underscore methods, while the underscore methods _always_ run regardless if the state is active or not.
 
+```cs
+public partial class MyState : State
+{
+    public override State Process(double delta)
+    {
+        // only runs if this state is ACTIVE
+        return null;
+    }
+
+    public override void _Process(double delta)
+    {
+        // always runs, unless you disable node processing
+    }
+}
+```
+
 ## State transitions
 
 Each of the methods that return `State` can return `null` to tell the state machine to not transition to another state. Otherwise, returning a non-null value/node/state will cause the state machine to transition to the specified `State`.
