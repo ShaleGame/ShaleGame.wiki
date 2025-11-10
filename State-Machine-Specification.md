@@ -1,0 +1,81 @@
+The finite state machine (FSM) implementation in this project uses a StateMachine class. States of the StateMachine may be added as child nodes.
+
+A state machine has a context node `StateMachine.Context` which is intended to be the node that the state machine is for (i.e. the node that delegates its process calls to the current state to handle the appropriate logic).
+
+The context node must call `StateMachine.Initialize(this)`. Any process, physics, and input calls that the context node wishes to delegate to the current state must override the methods to call the corresponding method on StateMachine. For example, if the physics should be handled by the state machine, the context node should override `_PhysicsProcess(double delta)` to call `StateMachine.PhysicsProcess(delta)`.
+
+# Example Usage
+
+Here we have a character class, where we handle physics logic inside the same file with if-statements.
+
+```cs
+public partial class Character : CharacterBody2D
+{
+    public override void _PhysicsProcess(double delta)
+    {
+        if (/* condition for some state */)
+        {
+            // state-specific physics logic
+        }
+    }
+}
+```
+
+Transforming the same behavior to a state machine implementation:
+
+```cs
+// Character.cs
+public partial class Character : CharacterBody2D
+{
+    CrossDimensions.States.StateMachine MyStateMachine { get; set; }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        MyStateMachine.PhysicsProcess(delta);
+    }
+}
+
+// CharacterSomeState.cs
+public partial class CharacterSomeState : State
+{
+    public override State PhysicsProcess(double delta)
+    {
+        // state-specific physics logic here
+        return null; // null = don't transition to another state
+    }
+}
+```
+
+# Creating a state
+
+State transitions are implemented by each State's `State Enter(State previousState)` and `void Exit(State nextState)`. Each individual state can implement their own logic on state enter, exit, update (process) step, physics step, and input event received.
+
+**NOTE:** the process, physics, and input methods you override are not the virtual methods exposed by `Godot.Node`, but the virtual methods exposed by `CrossDimensions.States.State`. In other words, your logic must go in `State Process(double)`, `State PhysicsProcess(double)`, `State Input(InputEvent)`, NOT `void _Process(double)`, `void _PhysicsProcess(double)`, `void _Input(InputEvent)`. This is because the state machine delegates its process, physics, and input calls to its current state's non-underscore methods, while the underscore methods _always_ run regardless if the state is active or not.
+
+## State transitions
+
+Each of the methods that return `State` can return `null` to tell the state machine to not transition to another state. Otherwise, returning a non-null value/node/state will cause the state machine to transition to the specified `State`.
+
+A common pattern is that if a node wants to exit but does not want to deal with the logic on deciding which state to transition, you may create a "proxy" state that handles this logic on enter. The `Enter` method of this new state can be overridden to transition to another state. For example, if a `CharacterAirState` wants to exit after the character is detected to have landed, the character can transition to an idle state, which will check if the player is moving to transition to the move state. This eliminates the need for the air state to check if the player is holding a movement key or not.
+
+# SequencedState
+
+A `SequencedState` is a class that allows you to define individual behaviors and run them in order. This does not mean that each state will enter after the other. This only means that a process, physics, or input call to the `SequencedState` will be delegated to each of its children in order.
+
+For example, if we are designing movement for our character, there are common behaviors that many of the states use. For example, an air state and ground state should both move the player in their desired direction. Instead of rewriting the same logic for both classes or having to deal with inheritance, we can turn both states into a SequencedState and define a "move player" behavior/sub-state. Here is an example of how you can decompose the states into individual behaviors:
+
+```
+Character
+└── MovementStateMachine (StateMachine.cs)
+    ├── Idle (IdleState.cs)
+    ├── MoveSequence (Sequence.cs)
+    │   ├── Move (move.gd)
+    │   └── Check for jump (jump_transition.gd)
+    └── AirSequence (Sequence.cs)
+        ├── Move (move.gd)
+        └── Check for grounded (GroundedTransition.cs)
+```
+
+## Using SequencedState to define state behavior in GDScript
+
+`SequencedState` also allows you to define states in GDScript, as shown in the previous figure. To do so, create a new script in GDScript that optionally implements any of the following methods: `enter(Node) -> Node`, `exit(Node) -> void`, `process(float) -> Node`, `physics_process(float) -> Node`, `input(InputEvent) -> Node`. If the method is not defined, the `SequencedState` will not attempt to call them. Note that although these methods return `Node`, they must be of type `State` to actually transition to a state. Otherwise, the rest of the code in the same method after the return will not run, although the other behaviors/sub-states will still run.
