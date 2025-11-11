@@ -127,7 +127,7 @@ public override State Enter(State previousState)
 
 # SequencedState
 
-A `SequencedState` is a class that allows you to define individual behaviors and run them in order. This does not mean that each state will enter after the other. This only means that a process, physics, or input call to the `SequencedState` will be delegated to each of its children in order.
+A `SequencedState` is a class that allows you to define individual behaviors as states and run them in order. This does not mean that each state will enter after the other. This only means that a process, physics, or input call to the `SequencedState` will be delegated to each of its children in order.
 
 For example, if we are designing movement for our character, there are common behaviors that many of the states use. For example, an air state and ground state should both move the player in their desired direction. Instead of rewriting the same logic for both classes or having to deal with inheritance, we can turn both states into a SequencedState and define a "move player" behavior/sub-state. Here is an example of how you can decompose the states into individual behaviors:
 
@@ -135,10 +135,10 @@ For example, if we are designing movement for our character, there are common be
 Character
 └── MovementStateMachine (StateMachine.cs)
     ├── Idle (IdleState.cs)
-    ├── MoveSequence (Sequence.cs)
+    ├── MoveSequence (SequencedState.cs)
     │   ├── Move (move.gd)
     │   └── Check for jump (jump_transition.gd)
-    └── AirSequence (Sequence.cs)
+    └── AirSequence (SequencedState.cs)
         ├── Move (move.gd)
         └── Check for grounded (GroundedTransition.cs)
 ```
