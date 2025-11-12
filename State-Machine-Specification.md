@@ -62,7 +62,7 @@ State PhysicsProcess(double delta);
 State Input(InputEvent @event);
 ```
 
-You can subclass or extend the `State` and `StateMachine` classes to add more lifecycle methods or events, such as implementing a `Fire` method for a weapon.
+You can subclass or extend the `State` and `StateMachine` classes to add more lifecycle methods or events, such as implementing a `Fire` method for a weapon for a dedicated weapon state machine.
 
 ## Important Note
 
