@@ -76,7 +76,9 @@ Each of the methods that return `State` can return `null` to indicate the state 
 
 ### Returning a state from `Enter()`
 
-A common problem when having to implement the logic and conditions is knowing that you must exit out of a state, but not knowing exactly which state you should transition to. For example, a `CharacterAirState` will detect that the character has just landed, and therefore the state must exit. The question becomes: *what state do I transition to?* The air state could transition to an idle state or a move state, but determining which requires more if-statements and conditions. As you add more states, this may become difficult to scale, and you end up with another tangled mess of if-statements, repeated for each state with similar transition logic, which defeats the purpose of using a state machine.
+A common problem when having to implement the logic and conditions is knowing that you must exit out of a state, but not knowing exactly which state you should transition to.
+
+For example, a `CharacterAirState` will detect that the character has just landed, and therefore the state must exit. The question becomes: *what state do I transition to?* The air state could transition to an idle state or a move state, but determining which requires more if-statements and conditions. As you add more states, this may become difficult to scale. In the end, you end up with another tangled mess of if-statements, which is repeated for each state with similar transition logic. This would defeat the purpose of using a state machine.
 
 A useful pattern that can solve this issue is creating a "proxy" state that decides the next state upon entry. This state's `Enter` method can be overridden to perform the logic that determines which state to transition to.
 
