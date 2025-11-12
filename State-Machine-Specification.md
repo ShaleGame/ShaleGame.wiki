@@ -178,10 +178,11 @@ Character
     ├── Idle (IdleState.cs)
     ├── MoveSequence (SequencedState.cs)
     │   ├── Move (move.gd)
-    │   └── Check for jump (jump_transition.gd)
+    │   └── Check if grounded (GroundedTransition.cs)
     └── AirSequence (SequencedState.cs)
         ├── Move (move.gd)
-        └── Check for grounded (GroundedTransition.cs)
+        ├── Fall (fall.gd)
+        └── Check if grounded (GroundedTransition.cs)
 ```
 
 This allows us to define the movement behavior in one sub-state and decouple the transition logic into their own individual sub-states.
