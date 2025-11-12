@@ -74,6 +74,8 @@ Each of the methods that return `State` can return `null` to indicate the state 
 
 <img width="521" height="449" alt="image" src="https://github.com/user-attachments/assets/dc563748-57d9-4106-91a0-3998978df240" />
 
+### Returning a state from `Enter()`
+
 A common problem when having to implement the logic and conditions is knowing that you must exit out of a state, but not knowing exactly which state you should transition to. For example, a `CharacterAirState` will detect that the character has just landed, and therefore the state must exit. The question becomes: *what state do I transition to?* The air state could transition to an idle state or a move state, but determining which requires more if-statements and conditions. As you add more states, this may become difficult to scale, and you end up with another tangled mess of if-statements, which defeats the purpose of using a state machine.
 
 A pattern that can solve this issue is creating a "proxy" state that handles this logic on enter. The `Enter` method of this new state can be overridden to transition to another state. For example, if a `CharacterAirState` wants to exit after the character is detected to have landed, the character can transition to an idle state, which will check if the player is moving to transition to the move state. This eliminates the need for the air state to check if the player is holding a movement key or not.
