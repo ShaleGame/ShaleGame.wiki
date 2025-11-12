@@ -62,6 +62,8 @@ State PhysicsProcess(double delta);
 State Input(InputEvent @event);
 ```
 
+You can subclass or extend the `State` and `StateMachine` classes to add more lifecycle methods or events, such as implementing a `Fire` method for a weapon.
+
 ## Important Note
 
 The lifecycle methods you implement in `State` are *not* Godot's built-in (underscored) lifecycle methods such as `_Process`, `_PhysicsProcess`, and `_Input`. Instead, you are overriding the virtual methods defined in `CrossDimensions.States.State`.
