@@ -137,9 +137,13 @@ public override State Enter(State previousState)
 
 # SequencedState
 
-A `SequencedState` is a class that allows you to define individual behaviors as states and run them in order. This does not mean that each state will enter after the other. This only means that a process, physics, or input call to the `SequencedState` will be delegated to each of its children in order.
+A `SequencedState` is a class that allows you to define multiple smaller behaviors as individual sub-states and execute them in sequence. This does _not_ mean that each state transitions to the next. Instead, whenever the `SequencedState` receives a process, physics, or input call, it will delegate that call to each of its children in order.
 
-For example, if we are designing movement for our character, there are common behaviors that many of the states use. For example, an air state and ground state should both move the player in their desired direction. Instead of rewriting the same logic for both classes or having to deal with inheritance, we can turn both states into a SequencedState and define a "move player" behavior/sub-state. Here is an example of how you can decompose the states into individual behaviors:
+For example, consider a movement system for a character.
+
+There are common behaviors that many of the states use. For example, an air state and ground state should both move the player in their desired direction. Instead of duplicating the same logic for both classes or having to deal with inheritance, we can use a `SequencedState` to combine shared behaviors.
+
+For example, both the air and ground states could include a shared "move player" sub-state. Here is how we might decompose the states into reusable behaviors:
 
 ```
 Character
@@ -153,6 +157,25 @@ Character
         └── Check for grounded (GroundedTransition.cs)
 ```
 
+This allows us to define the movement behavior in one sub-state and decouple the transition logic into their own individual sub-states.
+
 ## Using SequencedState to define state behavior in GDScript
 
-`SequencedState` also allows you to define states in GDScript, as shown in the previous figure. To do so, create a new script in GDScript that optionally implements any of the following methods: `enter(Node) -> Node`, `exit(Node) -> void`, `process(float) -> Node`, `physics_process(float) -> Node`, `input(InputEvent) -> Node`. If the method is not defined, the `SequencedState` will not attempt to call them. Note that although these methods return `Node`, they must be of type `State` to actually transition to a state. Otherwise, the rest of the code in the same method after the return will not run, although the other behaviors/sub-states will still run.
+`SequencedState` also allows you to define states in GDScript, as shown in the previous figure. To do so, create a new script in GDScript that optionally implements any of the following methods:
+
+```gdscript
+func enter(owner: Node) -> Node
+func exit(owner: Node) -> void
+func process(delta: float) -> Node
+func physics_process(delta: float) -> Node
+func input(event: InputEvent) -> Node
+```
+
+If the method is not defined, the `SequencedState` will not attempt to call them.
+
+Note that although these methods return `Node`, they must be of type `State` to actually transition to a state.
+
+If the method returns a `State` node, the `SequencedState` will:
+
+1. Trigger a transition to that state
+2. Skip the remaining sub-states in the sequence
