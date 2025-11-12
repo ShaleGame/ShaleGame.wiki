@@ -70,9 +70,13 @@ public partial class MyState : State
 
 ## State transitions
 
-Each of the methods that return `State` can return `null` to tell the state machine to not transition to another state. Otherwise, returning a non-null value/node/state will cause the state machine to transition to the specified `State`.
+Each of the methods that return `State` can return `null` to indicate the state machine to *not* transition to another state. Returning a non-null value (a specific `State` node) will cause the state machine to transition to the specified state.
 
-A common pattern is that if a node wants to exit but does not want to deal with the logic on deciding which state to transition, you may create a "proxy" state that handles this logic on enter. The `Enter` method of this new state can be overridden to transition to another state. For example, if a `CharacterAirState` wants to exit after the character is detected to have landed, the character can transition to an idle state, which will check if the player is moving to transition to the move state. This eliminates the need for the air state to check if the player is holding a movement key or not.
+<img width="521" height="449" alt="image" src="https://github.com/user-attachments/assets/dc563748-57d9-4106-91a0-3998978df240" />
+
+A common problem when having to implement the logic and conditions is knowing that you must exit out of a state, but not knowing exactly which state you should transition to. For example, a `CharacterAirState` will detect that the character has just landed, and therefore the state must exit. The question becomes: *what state do I transition to?* The air state could transition to an idle state or a move state, but determining which requires more if-statements and conditions. As you add more states, this may become difficult to scale, and you end up with another tangled mess of if-statements, which defeats the purpose of using a state machine.
+
+A pattern that can solve this issue is creating a "proxy" state that handles this logic on enter. The `Enter` method of this new state can be overridden to transition to another state. For example, if a `CharacterAirState` wants to exit after the character is detected to have landed, the character can transition to an idle state, which will check if the player is moving to transition to the move state. This eliminates the need for the air state to check if the player is holding a movement key or not.
 
 
 ***
