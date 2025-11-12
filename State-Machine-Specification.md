@@ -48,9 +48,34 @@ public partial class CharacterSomeState : State
 
 # Creating a state
 
-State transitions are implemented by each State's `State Enter(State previousState)` and `void Exit(State nextState)`. Each individual state can implement their own logic on state enter, exit, update (process) step, physics step, and input event received.
+States can implement/override the following lifecycle methods:
 
-**NOTE:** the process, physics, and input methods you override are not the virtual methods exposed by `Godot.Node`, but the virtual methods exposed by `CrossDimensions.States.State`. In other words, your logic must go in `State Process(double)`, `State PhysicsProcess(double)`, `State Input(InputEvent)`, NOT `void _Process(double)`, `void _PhysicsProcess(double)`, `void _Input(InputEvent)`. This is because the state machine delegates its process, physics, and input calls to its current state's non-underscore methods, while the underscore methods _always_ run regardless if the state is active or not.
+```cs
+State Enter(State previousState);
+
+void Exit(State nextState);
+
+State Process(double delta);
+
+State PhysicsProcess(double delta);
+
+State Input(InputEvent @event);
+```
+
+## Important Note
+
+The lifecycle methods you implement in `State` are *not* Godot's built-in (underscored) lifecycle methods such as `_Process`, `_PhysicsProcess`, and `_Input`. Instead, you are overriding the virtual methods defined in `CrossDimensions.States.State`.
+
+| Purpose | Use this | ❌ Not this |
+|----------|-----------|-------------|
+| Process step | `State Process(double delta)` | `void _Process(double delta)` |
+| Physics step | `State PhysicsProcess(double delta)` | `void _PhysicsProcess(double delta)` |
+| Input handling | `State Input(InputEvent @event)` | `void _Input(InputEvent @event)` |
+
+This distinction is important because:
+
+- The state machine delegates its process, physics, and input calls to the current state
+- The built-in Godot methods are always called, even if the state is inactive
 
 ```cs
 public partial class MyState : State
