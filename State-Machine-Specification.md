@@ -22,7 +22,7 @@ public partial class Character : CharacterBody2D
 }
 ```
 
-Transforming the same behavior to a state machine implementation:
+Transforming the same behavior to a class-based state machine implementation:
 
 ```cs
 // Character.cs
