@@ -11,9 +11,10 @@ Here we have a character class, where we handle physics logic inside the same fi
 ```cs
 public partial class Character : CharacterBody2D
 {
+    private StateEnum _currentState;
     public override void _PhysicsProcess(double delta)
     {
-        if (/* condition for some state */)
+        if (_currentState == StateEnum.SomeState)
         {
             // state-specific physics logic
         }
