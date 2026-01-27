@@ -255,13 +255,3 @@ If a method returns a `State`:
 2. Remaining child states in the current sequence are not executed
 
 This allows child states to act as guards, transitions, or conditional logic without tightly coupling them to the parent.
-
----
-
-## Summary
-
-- There is no longer a separate `SequencedState`
-- Every `State` can contain child states and execute them sequentially
-- Parent states run their own logic *before* their children
-- Child states enable behavior composition and reuse
-- Any state can trigger a transition and short-circuit the remaining sequence
