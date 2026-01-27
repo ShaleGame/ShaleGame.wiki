@@ -163,34 +163,77 @@ public override State Enter(State previousState)
 }
 ```
 
-# SequencedState
+# State Sequencing
 
-A `SequencedState` is a class that allows you to define multiple smaller behaviors as individual sub-states and execute them in sequence. This does _not_ mean that each state transitions to the next. Instead, whenever the `SequencedState` receives a process, physics, or input call, it will delegate that call to each of its children in order.
+All `State` nodes now function as *sequenced states* by default.
 
-For example, consider a movement system for a character.
+A `State` may define its own behavior **and** have child `State`s. When a state receives a `process`, `physics_process`, or `input` call, it will:
 
-There are common behaviors that many of the states use. For example, an air state and ground state should both move the player in their desired direction. Instead of duplicating the same logic for both classes or having to deal with inheritance, we can use a `SequencedState` to combine shared behaviors.
+1. Run its own logic
+2. Delegate the same call to each of its child states **in order**
 
-For example, both the air and ground states could include a shared "move player" sub-state. Here is how we might decompose the states into reusable behaviors:
+This allows complex behavior to be composed out of smaller, reusable sub-states without introducing a separate `SequencedState` abstraction.
+
+> Child states do **not** represent transitions to one another. They are simply executed sequentially as part of the parent state's behavior.
+
+---
+
+## Motivation
+
+Many states share common behavior. For example, both a grounded state and an air state may need to:
+- Move the character based on input
+- Apply gravity or friction
+- Check whether a transition condition is met
+
+Instead of duplicating logic or relying on inheritance, states can now be decomposed into **reusable child states** that are executed in sequence.
+
+---
+
+## Example: Character Movement
+
+Consider a movement system for a character:
 
 ```
 Character
 └── MovementStateMachine (StateMachine.cs)
     ├── Idle (IdleState.cs)
-    ├── MoveSequence (SequencedState.cs)
-    │   ├── Move (move.gd)
-    │   └── Check if grounded (GroundedTransition.cs)
-    └── AirSequence (SequencedState.cs)
-        ├── Move (move.gd)
-        ├── Fall (fall.gd)
-        └── Check if grounded (GroundedTransition.cs)
+    ├── Grounded (GroundedState.cs)
+    │   ├── Move (MoveState.gd)
+    │   └── CheckIfAirborne (AirTransition.cs)
+    └── Air (AirState.cs)
+        ├── Move (MoveState.gd)
+        ├── Fall (FallState.gd)
+        └── CheckIfGrounded (GroundedTransition.cs)
 ```
 
-This allows us to define the movement behavior in one sub-state and decouple the transition logic into their own individual sub-states.
+In this structure:
 
-## Using SequencedState to define state behavior in GDScript
+- `MoveState` defines horizontal movement and can be reused anywhere
+- Transition logic (e.g. “check if grounded”) is isolated into its own state
+- Parent states (`Grounded`, `Air`) can still contain their own logic while delegating shared behavior to children
 
-`SequencedState` also allows you to define states in GDScript, as shown in the previous figure. To do so, create a new script in GDScript that optionally implements any of the following methods:
+---
+
+## Execution Order
+
+When a parent `State` receives a callback:
+
+1. The parent state’s method is called
+2. Each child state receives the same callback, in tree order
+3. If a transition occurs, remaining child states are skipped
+
+This applies to:
+- `enter`
+- `exit`
+- `process`
+- `physics_process`
+- `input`
+
+---
+
+## Defining States in GDScript
+
+States can be implemented in GDScript by optionally defining any of the following methods:
 
 ```gdscript
 func enter(owner: Node) -> Node
@@ -200,11 +243,25 @@ func physics_process(delta: float) -> Node
 func input(event: InputEvent) -> Node
 ```
 
-If the method is not defined, the `SequencedState` will not attempt to call them.
+If a method is not defined, it is simply skipped.
 
-Note that although these methods return `Node`, they must be of type `State` to actually transition to a state.
+### Transitions
 
-If the method returns a `State` node, the `SequencedState` will:
+Although these methods return `Node`, **only nodes of type `State` will trigger a transition**.
 
-1. Trigger a transition to that state
-2. Skip the remaining sub-states in the sequence
+If a method returns a `State`:
+
+1. The state machine immediately transitions to that state
+2. Remaining child states in the current sequence are not executed
+
+This allows child states to act as guards, transitions, or conditional logic without tightly coupling them to the parent.
+
+---
+
+## Summary
+
+- There is no longer a separate `SequencedState`
+- Every `State` can contain child states and execute them sequentially
+- Parent states run their own logic *before* their children
+- Child states enable behavior composition and reuse
+- Any state can trigger a transition and short-circuit the remaining sequence
